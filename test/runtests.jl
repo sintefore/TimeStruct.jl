@@ -1186,6 +1186,19 @@ end
     @test [(RepresentativeProfile([op]) * true)[t] for t in ts] == exp_vals
     ssp = StrategicStochasticProfile([[op]]) * true
     @test isa(ssp, StrategicStochasticProfile{Bool,OperationalProfile{Bool}})
+
+    bits = [1, 0] .> 0
+    op_bits = OperationalProfile(bits)
+    @test isa(op_bits, OperationalProfile{Bool})
+    @test [op_bits[t] for t in ts] == [true, false, true, false]
+    @test isa(PartitionProfile(bits), PartitionProfile{Bool})
+    sp_bits = StrategicProfile(bits)
+    @test isa(sp_bits, StrategicProfile{Bool,FixedProfile{Bool}})
+    @test [sp_bits[t] for t in ts] == [true, true, false, false]
+    @test isa(ScenarioProfile(bits), ScenarioProfile{Bool,FixedProfile{Bool}})
+    @test isa(RepresentativeProfile(bits), RepresentativeProfile{Bool,FixedProfile{Bool}})
+    ssp_bits = StrategicStochasticProfile([bits, [0, 1] .> 0])
+    @test isa(ssp_bits, StrategicStochasticProfile{Bool,FixedProfile{Bool}})
 end
 
 @testitem "TreeNode constructors" begin

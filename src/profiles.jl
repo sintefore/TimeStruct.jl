@@ -44,6 +44,7 @@ end
 
 """
     OperationalProfile(vals::Vector{T}) where {T}
+    OperationalProfile(vals::BitVector)
 
 Time profile with a value that varies with the operational time period. This profile cannot
 be accessed using [`AbstractOperationalScenario`](@ref), [`AbstractRepresentativePeriod`](@ref),
@@ -71,6 +72,7 @@ struct OperationalProfile{T} <: TimeProfile{T}
         end
     end
 end
+OperationalProfile(vals::BitVector) = OperationalProfile(collect(vals))
 
 function Base.getindex(op::OperationalProfile, i::TimePeriod)
     return op.vals[_oper(i) > length(op.vals) ? end : _oper(i)]
@@ -90,6 +92,7 @@ end
 
 """
     PartitionProfile(vals::Vector{T}) where {T}
+    PartitionProfile(vals::BitVector)
 
 Time profile with a value that varies with the partition (as returned by `partition_duration`).
 This profile cannot be accessed using [`AbstractOperationalScenario`](@ref),
@@ -117,6 +120,7 @@ struct PartitionProfile{T} <: TimeProfile{T}
         end
     end
 end
+PartitionProfile(vals::BitVector) = PartitionProfile(collect(vals))
 
 _internal_convert(::Type{T}, pp::PartitionProfile{T}) where {T} = pp
 function _internal_convert(::Type{T}, pp::PartitionProfile{S}) where {T,S}
@@ -138,6 +142,7 @@ end
 """
     StrategicProfile(vals::Vector{P}) where {T, P<:TimeProfile{T}}
     StrategicProfile(vals::Vector)
+    StrategicProfile(vals::BitVector)
 
 Time profile with a separate time profile for each strategic period.
 
@@ -170,6 +175,7 @@ function StrategicProfile(vals::Vector{T}) where {T<:TimeProfile}
     ET = promote_type((profilevaluetype(v) for v in vals)...)
     return StrategicProfile(_internal_convert.(ET, vals))
 end
+StrategicProfile(vals::BitVector) = StrategicProfile(collect(vals))
 
 _internal_convert(::Type{T}, sp::StrategicProfile{T}) where {T} = sp
 function _internal_convert(::Type{T}, sp::StrategicProfile{S}) where {T,S}
@@ -196,6 +202,7 @@ end
 """
     ScenarioProfile(vals::Vector{P}) where {T, P<:TimeProfile{T}}
     ScenarioProfile(vals::Vector)
+    ScenarioProfile(vals::BitVector)
 
 Time profile with a separate time profile for each scenario. This profile cannot
 be accessed using [`AbstractRepresentativePeriod`](@ref) or [`AbstractStrategicPeriod`](@ref).
@@ -236,6 +243,7 @@ function ScenarioProfile(vals::Vector{T}) where {T}
         return ScenarioProfile([FixedProfile(v) for v in vals])
     end
 end
+ScenarioProfile(vals::BitVector) = ScenarioProfile(collect(vals))
 
 function _value_lookup(::HasScenarioIndex, sp::ScenarioProfile, period)
     return sp.vals[_opscen(period) > length(sp.vals) ? end : _opscen(period)][_period(
@@ -257,6 +265,7 @@ end
 """
     RepresentativeProfile(vals::Vector{P}) where {T, P<:TimeProfile{T}}
     RepresentativeProfile(vals::Vector)
+    RepresentativeProfile(vals::BitVector)
 
 Time profile with a separate time profile for each representative period. This profile cannot
 be accessed using [`AbstractStrategicPeriod`](@ref).
@@ -290,6 +299,7 @@ function RepresentativeProfile(vals::Vector{T}) where {T<:TimeProfile}
     ET = promote_type((profilevaluetype(v) for v in vals)...)
     return RepresentativeProfile(_internal_convert.(ET, vals))
 end
+RepresentativeProfile(vals::BitVector) = RepresentativeProfile(collect(vals))
 
 _internal_convert(::Type{T}, rp::RepresentativeProfile{T}) where {T} = rp
 function _internal_convert(::Type{T}, rp::RepresentativeProfile{S}) where {T,S}
@@ -316,6 +326,7 @@ end
 """
     StrategicStochasticProfile(vals::Vector{<:Vector{P}}) where {T, P<:TimeProfile{T}}
     StrategicStochasticProfile(vals::Vector{<:Vector})
+    StrategicStochasticProfile(vals::Vector{BitVector})
 
 Time profile with a separate time profile for each strategic node in a [`TwoLevelTree`](@ref)
 structure.
@@ -354,6 +365,9 @@ end
 function StrategicStochasticProfile(vals::Vector{<:Vector{T}}) where {T<:TimeProfile}
     ET = promote_type((profilevaluetype(v_2) for v_1 in vals for v_2 in v_1)...)
     return StrategicStochasticProfile([_internal_convert.(ET, v) for v in vals])
+end
+function StrategicStochasticProfile(vals::Vector{BitVector})
+    return StrategicStochasticProfile([collect(v) for v in vals])
 end
 
 _internal_convert(::Type{T}, ssp::StrategicStochasticProfile{T}) where {T} = ssp
