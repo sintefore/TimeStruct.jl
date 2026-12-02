@@ -1135,6 +1135,34 @@ end
     @test sum(sspdiv[t] for t in tsc) == 200 / 0.5
 end
 
+@testitem "Profiles with Bool values" begin
+    op = OperationalProfile([true, false])
+    @test convert(OperationalProfile{Bool}, op) === op
+    @test TimeStruct._internal_convert(Bool, op) === op
+
+    op_bool = convert(OperationalProfile{Bool}, OperationalProfile([1, 0]))
+    @test isa(op_bool, OperationalProfile{Bool})
+    @test op_bool.vals == [true, false]
+    op_bool = TimeStruct._internal_convert(Bool, OperationalProfile([1, 0]))
+    @test isa(op_bool, OperationalProfile{Bool})
+    @test op_bool.vals == [true, false]
+
+    op_float = convert(OperationalProfile{Float64}, OperationalProfile([1, 2]))
+    @test isa(op_float, OperationalProfile{Float64})
+    @test op_float.vals == [1.0, 2.0]
+
+    ts = TwoLevel(2, 1, SimpleTimes(2, 1))
+    sp = StrategicProfile([
+        OperationalProfile([true, false]),
+        OperationalProfile([false, true]),
+    ])
+    @test TimeStruct.profilevaluetype(sp) == Bool
+    @test [sp[t] for t in ts] == [true, false, false, true]
+
+    v = [OperationalProfile([true, false]), OperationalProfile([false, true])]
+    @test isa(v, Vector{OperationalProfile{Bool}})
+end
+
 @testitem "TreeNode constructors" begin
     # Different structures to be used
     day = SimpleTimes(24, 1)

@@ -79,12 +79,13 @@ function Base.getindex(op::OperationalProfile, i::TimeStructurePeriod)
     return error("Type $(typeof(i)) can not be used as index for an operational profile")
 end
 
+Base.convert(::Type{OperationalProfile{T}}, op::OperationalProfile{T}) where {T} = op
 function Base.convert(::Type{OperationalProfile{T}}, op::OperationalProfile{S}) where {T,S}
-    return OperationalProfile(convert.(T, op.vals))
+    return OperationalProfile(collect(T, op.vals))
 end
 _internal_convert(::Type{T}, op::OperationalProfile{T}) where {T} = op
 function _internal_convert(::Type{T}, op::OperationalProfile{S}) where {T,S}
-    return OperationalProfile(convert.(T, op.vals))
+    return OperationalProfile(collect(T, op.vals))
 end
 
 """
