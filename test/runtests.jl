@@ -1161,6 +1161,17 @@ end
 
     v = [OperationalProfile([true, false]), OperationalProfile([false, true])]
     @test isa(v, Vector{OperationalProfile{Bool}})
+
+    pp = PartitionProfile([true, false])
+    @test TimeStruct._internal_convert(Bool, pp) === pp
+    pp_int = TimeStruct._internal_convert(Int, pp)
+    @test isa(pp_int, PartitionProfile{Int})
+    @test pp_int.vals == [1, 0]
+    sp = StrategicProfile([pp, PartitionProfile([2, 3])])
+    @test isa(sp, StrategicProfile{Int,PartitionProfile{Int}})
+    sp = StrategicProfile([PartitionProfile([1, 2]), FixedProfile(1.0)])
+    @test TimeStruct.profilevaluetype(sp) == Float64
+    @test sp.vals[1].vals == [1.0, 2.0]
 end
 
 @testitem "TreeNode constructors" begin

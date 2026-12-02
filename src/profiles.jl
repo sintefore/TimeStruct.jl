@@ -120,7 +120,7 @@ end
 
 _internal_convert(::Type{T}, pp::PartitionProfile{T}) where {T} = pp
 function _internal_convert(::Type{T}, pp::PartitionProfile{S}) where {T,S}
-    return PartitionProfile(_internal_convert.(T, pp.vals))
+    return PartitionProfile(collect(T, pp.vals))
 end
 
 function _value_lookup(::HasPartIndex, pp::PartitionProfile, period)
