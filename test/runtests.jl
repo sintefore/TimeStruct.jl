@@ -1172,6 +1172,20 @@ end
     sp = StrategicProfile([PartitionProfile([1, 2]), FixedProfile(1.0)])
     @test TimeStruct.profilevaluetype(sp) == Float64
     @test sp.vals[1].vals == [1.0, 2.0]
+
+    op_mult = op * true
+    @test isa(op_mult, OperationalProfile{Bool})
+    @test op_mult.vals == [true, false]
+    @test (false * op).vals == [false, false]
+    pp_mult = pp * true
+    @test isa(pp_mult, PartitionProfile{Bool})
+    @test pp_mult.vals == [true, false]
+    exp_vals = [true, false, true, false]
+    @test [(StrategicProfile([op]) * true)[t] for t in ts] == exp_vals
+    @test [(ScenarioProfile([op]) * true)[t] for t in ts] == exp_vals
+    @test [(RepresentativeProfile([op]) * true)[t] for t in ts] == exp_vals
+    ssp = StrategicStochasticProfile([[op]]) * true
+    @test isa(ssp, StrategicStochasticProfile{Bool,OperationalProfile{Bool}})
 end
 
 @testitem "TreeNode constructors" begin

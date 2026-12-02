@@ -441,11 +441,12 @@ function -(a::StrategicStochasticProfile{T}, b::Number) where {T}
 end
 
 *(a::FixedProfile{T}, b::Number) where {T} = FixedProfile(a.val .* b)
+# `map` instead of broadcasting, as `.*` returns a `BitVector` for `Bool` values
 function *(a::OperationalProfile{T}, b::Number) where {T}
-    return OperationalProfile(a.vals .* b)
+    return OperationalProfile(map(v -> v * b, a.vals))
 end
 function *(a::PartitionProfile{T}, b::Number) where {T}
-    return PartitionProfile(a.vals .* b)
+    return PartitionProfile(map(v -> v * b, a.vals))
 end
 function *(a::StrategicProfile{T}, b::Number) where {T}
     return StrategicProfile(a.vals .* b)
