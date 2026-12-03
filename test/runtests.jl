@@ -1135,6 +1135,72 @@ end
     @test sum(sspdiv[t] for t in tsc) == 200 / 0.5
 end
 
+@testitem "Profiles with Bool values" begin
+    op = OperationalProfile([true, false])
+    @test convert(OperationalProfile{Bool}, op) === op
+    @test TimeStruct._internal_convert(Bool, op) === op
+
+    op_bool = convert(OperationalProfile{Bool}, OperationalProfile([1, 0]))
+    @test isa(op_bool, OperationalProfile{Bool})
+    @test op_bool.vals == [true, false]
+    op_bool = TimeStruct._internal_convert(Bool, OperationalProfile([1, 0]))
+    @test isa(op_bool, OperationalProfile{Bool})
+    @test op_bool.vals == [true, false]
+
+    op_float = convert(OperationalProfile{Float64}, OperationalProfile([1, 2]))
+    @test isa(op_float, OperationalProfile{Float64})
+    @test op_float.vals == [1.0, 2.0]
+
+    ts = TwoLevel(2, 1, SimpleTimes(2, 1))
+    sp = StrategicProfile([
+        OperationalProfile([true, false]),
+        OperationalProfile([false, true]),
+    ])
+    @test TimeStruct.profilevaluetype(sp) == Bool
+    @test [sp[t] for t in ts] == [true, false, false, true]
+
+    v = [OperationalProfile([true, false]), OperationalProfile([false, true])]
+    @test isa(v, Vector{OperationalProfile{Bool}})
+
+    pp = PartitionProfile([true, false])
+    @test TimeStruct._internal_convert(Bool, pp) === pp
+    pp_int = TimeStruct._internal_convert(Int, pp)
+    @test isa(pp_int, PartitionProfile{Int})
+    @test pp_int.vals == [1, 0]
+    sp = StrategicProfile([pp, PartitionProfile([2, 3])])
+    @test isa(sp, StrategicProfile{Int,PartitionProfile{Int}})
+    sp = StrategicProfile([PartitionProfile([1, 2]), FixedProfile(1.0)])
+    @test TimeStruct.profilevaluetype(sp) == Float64
+    @test sp.vals[1].vals == [1.0, 2.0]
+
+    op_mult = op * true
+    @test isa(op_mult, OperationalProfile{Bool})
+    @test op_mult.vals == [true, false]
+    @test (false * op).vals == [false, false]
+    pp_mult = pp * true
+    @test isa(pp_mult, PartitionProfile{Bool})
+    @test pp_mult.vals == [true, false]
+    exp_vals = [true, false, true, false]
+    @test [(StrategicProfile([op])*true)[t] for t in ts] == exp_vals
+    @test [(ScenarioProfile([op])*true)[t] for t in ts] == exp_vals
+    @test [(RepresentativeProfile([op])*true)[t] for t in ts] == exp_vals
+    ssp = StrategicStochasticProfile([[op]]) * true
+    @test isa(ssp, StrategicStochasticProfile{Bool,OperationalProfile{Bool}})
+
+    bits = [1, 0] .> 0
+    op_bits = OperationalProfile(bits)
+    @test isa(op_bits, OperationalProfile{Bool})
+    @test [op_bits[t] for t in ts] == [true, false, true, false]
+    @test isa(PartitionProfile(bits), PartitionProfile{Bool})
+    sp_bits = StrategicProfile(bits)
+    @test isa(sp_bits, StrategicProfile{Bool,FixedProfile{Bool}})
+    @test [sp_bits[t] for t in ts] == [true, true, false, false]
+    @test isa(ScenarioProfile(bits), ScenarioProfile{Bool,FixedProfile{Bool}})
+    @test isa(RepresentativeProfile(bits), RepresentativeProfile{Bool,FixedProfile{Bool}})
+    ssp_bits = StrategicStochasticProfile([bits, [0, 1] .> 0])
+    @test isa(ssp_bits, StrategicStochasticProfile{Bool,FixedProfile{Bool}})
+end
+
 @testitem "TreeNode constructors" begin
     # Different structures to be used
     day = SimpleTimes(24, 1)
